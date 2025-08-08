@@ -189,7 +189,8 @@ public struct AuthFeature: Sendable {
                         await send(._wrongCaptcha(url: url))
                         
                     case .unknown:
-                        fatalError("unknown login response type")
+                        // Treat unknown as wrong credentials to avoid crash and provide feedback
+                        await send(._wrongPassword)
                     }
                 }
                 
