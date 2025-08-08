@@ -25,10 +25,17 @@ public struct ArticlesListScreen: View {
                 Color.Background.primary
                     .ignoresSafeArea()
                 
-                ArticlesList()
-                    .refreshable {
-                        await store.send(.onRefresh).finish()
+                ScrollViewReader { reader in
+                    WithPerceptionTracking {
+                        ArticlesList()
+                            .onChange(of: store.scrollToTop) { _ in
+                                withAnimation { reader.scrollTo(0) }
+                            }
                     }
+                }
+                .refreshable {
+                    await store.send(.onRefresh).finish()
+                }
                 
                 if store.isLoading && store.articles.isEmpty {
                     ModernCircularLoader()
@@ -64,6 +71,7 @@ public struct ArticlesListScreen: View {
     @ViewBuilder
     private func ArticlesList() -> some View {
         List {
+            Color.clear.frame(height: 0).id(0)
             ForEach(store.articles) { article in
                 WithPerceptionTracking {
                     Button {

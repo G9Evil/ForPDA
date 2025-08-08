@@ -264,8 +264,8 @@ public struct ProfileScreen: View {
                 Row(title: "Email", type: .description(email))
             }
             if let birthdate = user.birthdate {
-                // TODO: Format
-                Row(title: "Birthdate", type: .description(birthdate))
+                let formatted = DateFormatter.localizedString(from: Self.parseBirthdate(birthdate) ?? Date(), dateStyle: .medium, timeStyle: .none)
+                Row(title: "Birthdate", type: .description(formatted))
             }
             if let gender = user.gender, gender != .unknown {
                 Row(title: "Gender", type: .description(gender.title))
@@ -274,8 +274,7 @@ public struct ProfileScreen: View {
                 Row(title: "City", type: .description(city))
             }
             if let userTime = user.userTimeFormatted {
-                // TODO: Format
-                Row(title: "User time", type: .description(String(userTime)))
+                Row(title: "User time", type: .description(userTime))
             }
         } header: {
             SectionHeader(title: "Personal info")
@@ -555,6 +554,20 @@ private extension Date {
         
         formatter.dateFormat = "dd.MM.yy, HH:mm"
         return LocalizedStringKey("Last seen \(formatter.string(from: self))")
+    }
+}
+
+private extension ProfileScreen {
+    static func parseBirthdate(_ value: String) -> Date? {
+        // Try common formats used by API, fall back to nil
+        let formats = ["dd.MM.yyyy", "yyyy-MM-dd", "dd/MM/yyyy"]
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: Locale.current.identifier)
+        for format in formats {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: value) { return date }
+        }
+        return nil
     }
 }
 

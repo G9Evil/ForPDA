@@ -165,8 +165,8 @@ public struct SettingsFeature: Sendable {
                 
             case .destination(.presented(.alert(.openSettings))):
                 return .run { _ in
-                    // TODO: Test on iOS 16/17
-                    await open(url: URL(string: "App-Prefs:")!)
+                    guard let settingsURL = URL(string: UIApplication.openSettingsURLString) else { return }
+                    await open(url: settingsURL)
                 }
                 
             case ._somethingWentWrong:

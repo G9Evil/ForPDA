@@ -216,21 +216,21 @@ public struct AppFeature: Sendable {
                 switch url.host {
                 case "news":
                     // TODO: Make DeeplinkHandlerClient?
-                    guard var urlComponents = URLComponents(url: url, resolvingAgainstBaseURL: false) else { fatalError() }
+                    guard var urlComponents = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return .none }
                     urlComponents.scheme = "https"
                     urlComponents.host =   "4pda.to"
                     
                     // TODO: Refactor. Add crashlytics?
-                    let url            = urlComponents.url ?? URL(string: "/")!
+                    guard let composedUrl = urlComponents.url else { return .none }
                     let titleEncoded   = urlComponents.queryItems?.first?.value ?? ""
                     let title          = titleEncoded.removingPercentEncoding ?? ""
                     let imageUrlString = urlComponents.queryItems?[1].value
-                    let imageUrl       = URL(string: imageUrlString ?? "/")!
+                    let imageUrl       = URL(string: imageUrlString ?? "")
                     
                     // TODO: Has duplicate in ArticleFeature
                     let regex = #//([\d]{6})//#
-                    let match = url.absoluteString.firstMatch(of: regex)
-                    let id = Int(match!.output.1)!
+                    guard let match = composedUrl.absoluteString.firstMatch(of: regex),
+                          let id = Int(match.output.1) else { return .none }
                     
                     let articlePreview = ArticlePreview.outerDeeplink(id: id, imageUrl: imageUrl, title: title)
                     state.articlesPath.append(.article(ArticleFeature.State(articlePreview: articlePreview)))
