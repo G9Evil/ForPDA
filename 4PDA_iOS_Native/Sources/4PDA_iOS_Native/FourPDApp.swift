@@ -17,6 +17,7 @@ struct FourPDApp: App {
             RootView()
                 .environmentObject(appState)
                 .environmentObject(authManager)
+                .tint(.blue)
         }
     }
 }
